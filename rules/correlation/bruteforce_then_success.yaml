@@ -1,0 +1,37 @@
+id: COR-001
+name: SSH Brute-Force Followed by Successful Login
+description: >
+  Correlates a burst of failed SSH authentication attempts with a subsequent
+  successful SSH login from the same source IP within 10 minutes — a strong
+  indicator of credential compromise.
+enabled: true
+severity: critical
+
+mitre:
+  tactic: TA0006
+  technique: T1110.001
+
+join_field: src_ip
+entity_type: ip
+window_seconds: 600
+
+steps:
+  - name: ssh_failed_burst
+    match:
+      source: ssh
+      event_type: ssh_login_failed
+    min_count: 5
+
+  - name: ssh_login_success
+    match:
+      source: ssh
+      event_type: ssh_login_success
+    min_count: 1
+
+summary: "Potential SSH compromise from {entity}: {step_counts} within {window_seconds}s"
+
+false_positives:
+  - Legitimate user repeatedly mistyping their password 5+ times before remembering it.
+
+limitations:
+  - Does not match if an attacker brute-forces from IP A and later logs in from IP B.

@@ -216,3 +216,41 @@ class EventRepository:
             return int(row["cnt"])
         finally:
             conn.close()
+
+    def top_src_ips(self, limit: int = 5) -> list[tuple[str, int]]:
+        """Return top source IPs ordered by event count descending."""
+        conn = self.db.connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT src_ip, COUNT(*) AS cnt
+                FROM events
+                WHERE src_ip IS NOT NULL AND src_ip != ''
+                GROUP BY src_ip
+                ORDER BY cnt DESC, src_ip ASC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [(str(row["src_ip"]), int(row["cnt"])) for row in rows]
+        finally:
+            conn.close()
+
+    def top_usernames(self, limit: int = 5) -> list[tuple[str, int]]:
+        """Return top usernames ordered by event count descending."""
+        conn = self.db.connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT username, COUNT(*) AS cnt
+                FROM events
+                WHERE username IS NOT NULL AND username != ''
+                GROUP BY username
+                ORDER BY cnt DESC, username ASC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [(str(row["username"]), int(row["cnt"])) for row in rows]
+        finally:
+            conn.close()

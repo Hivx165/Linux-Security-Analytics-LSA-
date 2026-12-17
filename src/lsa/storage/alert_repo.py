@@ -281,3 +281,14 @@ class AlertRepository:
             return {str(row["severity"]): int(row["cnt"]) for row in rows}
         finally:
             conn.close()
+
+    def count_by_status(self) -> dict[str, int]:
+        """Return total alert count grouped by triage status."""
+        conn = self.db.connect()
+        try:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) AS cnt FROM alerts GROUP BY status ORDER BY status"
+            ).fetchall()
+            return {str(row["status"]): int(row["cnt"]) for row in rows}
+        finally:
+            conn.close()

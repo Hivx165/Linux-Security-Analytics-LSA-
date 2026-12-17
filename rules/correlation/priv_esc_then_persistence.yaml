@@ -1,0 +1,50 @@
+id: COR-003
+name: Privilege Escalation Followed by Persistence or Account Creation
+description: >
+  Cross-source correlation (Journald -> Auditd) linking a sudo/su privilege
+  escalation to subsequent local account tool execution or persistence file
+  modifications (cron, identity, SSH config) performed under the same actor AUID
+  within 15 minutes.
+enabled: true
+severity: critical
+
+mitre:
+  tactic: TA0003
+  technique: T1136.001
+
+join_field: username
+entity_type: user
+window_seconds: 900
+
+steps:
+  - name: priv_esc
+    match:
+      source: journald
+      event_type:
+        - sudo_exec
+        - su_exec
+    min_count: 1
+
+  - name: persistence_or_account
+    match:
+      source: auditd
+      event_type:
+        - account_cmd_exec
+        - file_modified
+    exclude:
+      - event_type: file_modified
+        audit_key:
+          not_in:
+            - lsa_identity
+            - lsa_sudoers
+            - lsa_ssh_config
+            - lsa_cron
+    min_count: 1
+
+summary: "Privilege escalation by '{entity}' followed by persistence/account changes: {step_counts} across [{sources}]"
+
+false_positives:
+  - Authorized administrators using sudo to provision new users, update cron jobs, or harden sshd_config.
+
+limitations:
+  - Relies on kernel AUID preserved in Auditd enriched logs; kernel rootkits or unmonitored user-level dotfiles are out of scope.

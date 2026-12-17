@@ -1,0 +1,45 @@
+id: COR-002
+name: Remote SSH Login Followed by Privilege Escalation Activity
+description: >
+  Cross-source correlation linking a successful SSH login (auth.log) to subsequent
+  sudo usage, sudo failures, or /etc/sudoers modification (Journald / Auditd) by
+  the same account within 15 minutes.
+enabled: true
+severity: high
+
+mitre:
+  tactic: TA0004
+  technique: T1548.003
+
+join_field: username
+entity_type: user
+window_seconds: 900
+
+steps:
+  - name: ssh_login
+    match:
+      source: ssh
+      event_type: ssh_login_success
+    min_count: 1
+
+  - name: privilege_escalation
+    match:
+      event_type:
+        - sudo_exec
+        - sudo_failed
+        - su_exec
+        - file_modified
+    exclude:
+      - event_type: file_modified
+        audit_key:
+          not_in:
+            - lsa_sudoers
+    min_count: 1
+
+summary: "Remote SSH session for '{entity}' followed by privilege activity: {step_counts} across [{sources}]"
+
+false_positives:
+  - Authorized system administrators logging in via SSH to perform routine maintenance with sudo.
+
+limitations:
+  - Correlates on username/AUID; local non-SSH privilege escalations are outside this chain.
