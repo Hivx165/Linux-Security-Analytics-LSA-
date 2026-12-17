@@ -1,0 +1,75 @@
+## Linux Security Analytics (LSA) - Auditd Ruleset (Ubuntu x86_64)
+## Deploy to: /etc/audit/rules.d/99-lsa.rules
+## Load with: sudo augenrules --load
+## Verify with: sudo auditctl -l
+
+# Clear previous rules before applying LSA ruleset
+-D
+
+# Increase kernel audit buffer to reduce dropped events under burst activity
+-b 8192
+
+# Failure mode: 1 = printk (log kernel warning on audit failure, safe for lab/MVP)
+-f 1
+
+# ---------------------------------------------------------------------------
+# 1. Identity & Authentication Files (DET-005, DET-006)
+#    Monitor writes (w) and attribute changes (a)
+# ---------------------------------------------------------------------------
+-w /etc/passwd -p wa -k lsa_identity
+-w /etc/shadow -p wa -k lsa_identity
+-w /etc/group -p wa -k lsa_identity
+-w /etc/gshadow -p wa -k lsa_identity
+-w /etc/security/opasswd -p wa -k lsa_identity
+
+# ---------------------------------------------------------------------------
+# 2. Privilege Escalation Configuration (DET-005, COR-002)
+# ---------------------------------------------------------------------------
+-w /etc/sudoers -p wa -k lsa_sudoers
+-w /etc/sudoers.d/ -p wa -k lsa_sudoers
+
+# ---------------------------------------------------------------------------
+# 3. SSH Server Configuration (DET-005)
+# ---------------------------------------------------------------------------
+-w /etc/ssh/sshd_config -p wa -k lsa_ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k lsa_ssh_config
+
+# ---------------------------------------------------------------------------
+# 4. Persistence Mechanisms - Cron (COR-003)
+# ---------------------------------------------------------------------------
+-w /etc/crontab -p wa -k lsa_cron
+-w /etc/cron.d/ -p wa -k lsa_cron
+-w /etc/cron.daily/ -p wa -k lsa_cron
+-w /etc/cron.hourly/ -p wa -k lsa_cron
+-w /var/spool/cron/crontabs/ -p wa -k lsa_cron
+
+# ---------------------------------------------------------------------------
+# 5. Account Management Binaries Execution (DET-006, COR-003)
+#    Monitor execute (x)
+# ---------------------------------------------------------------------------
+-w /usr/sbin/useradd -p x -k lsa_account_mgmt
+-w /usr/sbin/usermod -p x -k lsa_account_mgmt
+-w /usr/sbin/userdel -p x -k lsa_account_mgmt
+-w /usr/sbin/groupadd -p x -k lsa_account_mgmt
+-w /usr/sbin/groupmod -p x -k lsa_account_mgmt
+-w /usr/bin/passwd -p x -k lsa_account_mgmt
+
+# ---------------------------------------------------------------------------
+# 6. Privileged Command Execution by Interactive Users (COR-002, COR-003)
+#    Capture execve with euid=0 invoked by a logged-in non-system user
+#    (auid >= 1000 and auid != unset 4294967295) to avoid noisy system daemons.
+# ---------------------------------------------------------------------------
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=4294967295 -k lsa_priv_exec
+
+# ---------------------------------------------------------------------------
+# 7. Audit Configuration & Defense Evasion (DET-007)
+# ---------------------------------------------------------------------------
+-w /etc/audit/ -p wa -k lsa_audit_config
+-w /etc/libaudit.conf -p wa -k lsa_audit_config
+
+# NOTE (Security Trade-off):
+# In production, enabling `-e 2` makes audit rules immutable until reboot,
+# preventing even root from flushing rules with `auditctl -D`.
+# It is intentionally left commented out during lab/development so rules
+# can be tuned and reloaded without rebooting.
+# -e 2

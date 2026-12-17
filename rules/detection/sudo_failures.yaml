@@ -1,0 +1,31 @@
+id: DET-004
+name: Repeated Sudo Authentication Failures
+description: >
+  Detects repeated failed sudo authentication or unauthorized sudo attempts
+  by a single user within a 3-minute sliding window.
+enabled: true
+severity: medium
+type: threshold
+
+mitre:
+  tactic: TA0004
+  technique: T1548.003
+
+match:
+  source: journald
+  event_type: sudo_failed
+
+group_by: username
+entity_type: user
+entity_field: username
+threshold: 3
+window_seconds: 180
+
+summary: "Repeated sudo failures ({count} attempts) for user '{entity}' within {window_seconds}s"
+
+false_positives:
+  - Administrator mistyping their sudo password three times in a row.
+
+limitations:
+  - Users granted NOPASSWD sudo privileges do not generate password authentication failures.
+  - A single unauthorized 'user NOT in sudoers' attempt is below threshold=3 unless repeated.

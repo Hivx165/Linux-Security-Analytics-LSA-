@@ -1,0 +1,31 @@
+id: DET-001
+name: SSH Brute-Force Attempt
+description: >
+  Detects repeated failed SSH authentication attempts from a single source IP
+  within a short sliding window.
+enabled: true
+severity: high
+type: threshold
+
+mitre:
+  tactic: TA0006
+  technique: T1110.001
+
+match:
+  source: ssh
+  event_type: ssh_login_failed
+
+group_by: src_ip
+entity_type: ip
+entity_field: src_ip
+threshold: 5
+window_seconds: 120
+
+summary: "SSH brute-force detected: {count} failed logins from {entity} within {window_seconds}s"
+
+false_positives:
+  - Legitimate user mistyping password repeatedly or misconfigured automation script with stale SSH key.
+
+limitations:
+  - Low-and-slow guessing spaced farther apart than 120s evades this threshold.
+  - Distributed attacks rotating source IPs will stay below per-IP thresholds.

@@ -1,0 +1,29 @@
+id: DET-003
+name: Direct SSH Root Login
+description: >
+  Detects a successful direct SSH login into the root account, which violates
+  standard Linux hardening best practices (PermitRootLogin no).
+enabled: true
+severity: high
+type: single
+
+mitre:
+  tactic: TA0001
+  technique: T1078.003
+
+match:
+  source: ssh
+  event_type: ssh_login_success
+  username: root
+
+entity_type: ip
+entity_field: src_ip
+dedup_window_seconds: 60
+
+summary: "Direct SSH login as root succeeded from {entity}"
+
+false_positives:
+  - Legacy backup, configuration management, or break-glass root SSH workflows.
+
+limitations:
+  - Does not alert on non-root logins that later escalate via sudo (covered by COR-002).

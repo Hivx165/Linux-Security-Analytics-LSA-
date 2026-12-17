@@ -1,0 +1,44 @@
+id: DET-007
+name: Audit or Logging Defense Tampering
+description: >
+  Detects attempts to flush or remove Linux audit rules, alter audit configuration,
+  terminate auditd, or stop critical logging services (auditd/rsyslog).
+enabled: true
+severity: critical
+type: single
+
+mitre:
+  tactic: TA0005
+  technique: T1562.001
+
+match:
+  event_type:
+    - audit_config_change
+    - audit_daemon_stopped
+    - service_stopped
+
+exclude:
+  # Exclude non-interactive boot/systemd auditctl -R parameter initialization (op=set with unset auid)
+  - event_type: audit_config_change
+    metadata.op: set
+    auid:
+      exists: false
+  # Exclude SSH service stops from this logging-defense rule
+  - event_type: service_stopped
+    target_path:
+      not_in:
+        - auditd.service
+        - rsyslog.service
+
+entity_type: service
+entity_field: target_path
+dedup_window_seconds: 60
+
+summary: "Audit/logging tampering detected on '{entity}' by actor '{username}' ({command})"
+
+false_positives:
+  - Planned administrative restart of auditd or rsyslog during configuration updates.
+
+limitations:
+  - A root attacker who stops auditd and deletes local log files before LSA polls can create blind spots.
+  - Enabling auditd immutable mode (-e 2) is recommended in production to harden against auditctl -D.

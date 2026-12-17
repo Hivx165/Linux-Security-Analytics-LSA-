@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local config & runtime SQLite databases
+config/lsa.yaml
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.log
+!samples/*.log
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp

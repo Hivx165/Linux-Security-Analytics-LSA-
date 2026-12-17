@@ -1,0 +1,34 @@
+# Linux Security Analytics (LSA) - Configuration Template
+# Copy this file to config/lsa.yaml to customize local settings.
+
+database:
+  path: data/lsa.db
+
+sources:
+  ssh:
+    enabled: true
+    # Ubuntu with rsyslog writes SSH auth logs here (RFC 3339 timestamps).
+    path: /var/log/auth.log
+    # OpenSSH 10.x (Ubuntu 26.04) splits worker/auth processes into sshd-session & sshd-auth.
+    identifiers:
+      - sshd
+      - sshd-session
+      - sshd-auth
+
+  journald:
+    enabled: true
+    # Exclude SSH identifiers here to prevent double-counting with the SSH collector.
+    exclude_identifiers:
+      - sshd
+      - sshd-session
+      - sshd-auth
+
+  auditd:
+    enabled: true
+    # Requires one-time system setup: set `log_group = adm` in /etc/audit/auditd.conf
+    # so the non-root user in group `adm` can read this file safely.
+    path: /var/log/audit/audit.log
+
+rules:
+  detection_dir: rules/detection
+  correlation_dir: rules/correlation

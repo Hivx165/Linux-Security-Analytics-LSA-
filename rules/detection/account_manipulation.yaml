@@ -1,0 +1,33 @@
+id: DET-006
+name: Local Account or Group Manipulation
+description: >
+  Detects creation/deletion of local accounts, password changes, privileged group
+  membership changes, or direct execution of account management utilities.
+enabled: true
+severity: medium
+type: single
+
+mitre:
+  tactic: TA0003
+  technique: T1136.001
+
+match:
+  category: account
+  event_type:
+    - user_created
+    - user_deleted
+    - user_group_modified
+    - password_changed
+    - account_cmd_exec
+
+entity_type: user
+entity_field: target_user
+dedup_window_seconds: 60
+
+summary: "Account manipulation detected targeting '{entity}' (actor={username}, cmd={command})"
+
+false_positives:
+  - Legitimate user onboarding/offboarding or routine password rotation by administrators.
+
+limitations:
+  - Direct manual editing of /etc/passwd or /etc/group bypasses account tools (mitigated by DET-005).

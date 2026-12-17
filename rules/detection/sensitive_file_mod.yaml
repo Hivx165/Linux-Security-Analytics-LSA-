@@ -1,0 +1,34 @@
+id: DET-005
+name: Sensitive System File Modification
+description: >
+  Detects write or attribute modification attempts on sensitive identity, sudoers,
+  SSH daemon configuration, or cron persistence files monitored by Linux Auditd.
+enabled: true
+severity: high
+type: single
+
+mitre:
+  tactic: TA0003
+  technique: T1098
+
+match:
+  source: auditd
+  event_type: file_modified
+  audit_key:
+    - lsa_identity
+    - lsa_sudoers
+    - lsa_ssh_config
+    - lsa_cron
+
+entity_type: file
+entity_field: target_path
+dedup_window_seconds: 60
+
+summary: "Sensitive file '{entity}' modified by user '{username}' via {command}"
+
+false_positives:
+  - Authorized administrative maintenance (visudo, apt package upgrades, planned SSH hardening).
+
+limitations:
+  - Only covers paths explicitly watched in /etc/audit/rules.d/99-lsa.rules.
+  - Modifying user-level ~/.ssh/authorized_keys is not covered by static /etc/ watches.

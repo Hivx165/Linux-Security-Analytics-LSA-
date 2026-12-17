@@ -1,0 +1,13 @@
+2026-12-17T08:00:01.100000+00:00 ubuntu-lab sshd[1001]: Server listening on 0.0.0.0 port 22.
+2026-12-17T15:01:00.123456+07:00 ubuntu-lab sshd-auth[2010]: Invalid user admin from 198.51.100.25 port 54321
+2026-12-17T15:01:00.125000+07:00 ubuntu-lab sshd-auth[2010]: Failed password for invalid user admin from 198.51.100.25 port 54321 ssh2
+2026-12-17T15:01:05.200000+07:00 ubuntu-lab sshd-auth[2011]: Failed password for alice from 198.51.100.25 port 54322 ssh2
+2026-12-17T15:01:10.300000+07:00 ubuntu-lab sshd-auth[2012]: Failed password for alice from 198.51.100.25 port 54323 ssh2
+2026-12-17T15:01:15.400000+07:00 ubuntu-lab sshd-auth[2013]: Failed password for alice from 198.51.100.25 port 54324 ssh2
+2026-12-17T15:01:20.500000+07:00 ubuntu-lab sshd-auth[2014]: Failed password for alice from 198.51.100.25 port 54325 ssh2
+2026-12-17T15:01:30.600000+07:00 ubuntu-lab sshd-session[2015]: Accepted password for alice from 198.51.100.25 port 54326 ssh2
+2026-12-17T15:02:00.000000+07:00 ubuntu-lab sshd-session[2020]: Accepted publickey for root from 203.0.113.9 port 44100 ssh2: ED25519 SHA256:examplefingerprint
+2026-12-17T15:02:10.000000+07:00 ubuntu-lab sshd-auth[2021]: error: maximum authentication attempts exceeded for invalid user test from 192.0.2.77 port 33001 ssh2 [preauth]
+2026-12-17T15:02:11.000000+07:00 ubuntu-lab sshd-auth[2021]: Disconnected from authenticating user test 192.0.2.77 port 33001 [preauth]
+2026-12-17T15:02:12.000000+07:00 ubuntu-lab CRON[2099]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+Dec 17 08:05:00 ubuntu-lab sshd[2100]: Failed publickey for bob from 2001:db8::10 port 50123 ssh2
